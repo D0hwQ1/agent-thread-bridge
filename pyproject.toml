@@ -1,0 +1,15 @@
+[project]
+name = "agent-thread-bridge"
+version = "0.1.0"
+description = "Give each chat thread its own long-lived Claude Code session."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
