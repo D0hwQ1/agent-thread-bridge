@@ -1,0 +1,2 @@
+# Every minute. cron has a bare PATH, so set it explicitly.
+* * * * * PATH=/usr/local/bin:/usr/bin:/bin SERVICES_DIR=$HOME/services SUPERVISOR_LOG=$HOME/services/supervisor.log /path/to/agent-thread-bridge/supervisor/supervisor.sh

@@ -1,0 +1,5 @@
+# Keeps the bridge running. Copy to $SERVICES_DIR/bridge.service.
+session=agent-bridge
+command=BRIDGE_TOKEN=change-me python3 bridge/server.py
+cwd=/path/to/agent-thread-bridge
+enabled=1
