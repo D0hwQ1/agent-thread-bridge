@@ -83,7 +83,7 @@ class SessionStore:
 
     def _load(self) -> dict[str, dict[str, Any]]:
         try:
-            data = json.loads(self.path.read_text())
+            data = json.loads(self.path.read_text(encoding="utf-8"))
         except (FileNotFoundError, json.JSONDecodeError):
             return {}
         return data if isinstance(data, dict) else {}
@@ -98,7 +98,7 @@ class SessionStore:
             data[key] = value
             self.path.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.path.with_suffix(".tmp")
-            tmp.write_text(json.dumps(data, indent=2))
+            tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
             os.chmod(tmp, 0o600)
             os.replace(tmp, self.path)
 
@@ -249,7 +249,7 @@ def split_clarify(text: str) -> tuple[str, dict[str, Any] | None]:
         return text, None
     payload = {"question": question, **({"choices": choices} if choices else {})}
     call = {"id": f"call_{uuid.uuid4().hex[:24]}", "type": "function",
-            "function": {"name": "clarify", "arguments": json.dumps(payload)}}
+            "function": {"name": "clarify", "arguments": json.dumps(payload, ensure_ascii=False)}}
     return text[:start].rstrip(), call
 
 
@@ -358,9 +358,9 @@ def make_handler(bridge: Bridge) -> type[BaseHTTPRequestHandler]:
         server_version = "agent-thread-bridge"
 
         def _json(self, status: int, payload: Any) -> None:
-            data = json.dumps(payload).encode()
+            data = json.dumps(payload, ensure_ascii=False).encode()
             self.send_response(status)
-            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
@@ -415,13 +415,13 @@ def make_handler(bridge: Bridge) -> type[BaseHTTPRequestHandler]:
                          "model": cfg.model_name,
                          "choices": [{"index": 0, "delta": delta, "finish_reason": finish}]}
                 try:
-                    self.wfile.write(f"data: {json.dumps(chunk)}\n\n".encode())
+                    self.wfile.write(f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n".encode())
                     self.wfile.flush()
                 except OSError:  # client left; let the turn finish so state stays consistent
                     alive = False
 
             self.send_response(200)
-            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
             self.send_header("Cache-Control", "no-cache")
             self.send_header("Connection", "close")
             self.end_headers()
